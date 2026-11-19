@@ -36,6 +36,8 @@ export default function PanelRol() {
   const esAnalista = rol === "ANALISTA DE PRODUCCIÓN";
   const esSupervisor = rol === "SUPERVISOR";
   const esLider = ["LÍDER", "LIDER"].includes(rol);
+  const esRepresentanteTec = rol === "REPRESENTANTE TÉCNICO";
+  const esJefe = rol === "JEFE DE PRODUCCIÓN";
 
   // ===============================
   // HELPERS FILTRO FECHA
@@ -137,7 +139,7 @@ export default function PanelRol() {
   // ===============================
 
   const registrosFiltrados =
-    ["ADMINISTRADOR","JEFE DE PRODUCCIÓN","ANALISTA DE PRODUCCIÓN","SUPERVISOR","LÍDER"].includes(rol)
+    ["ADMINISTRADOR","JEFE DE PRODUCCIÓN","ANALISTA DE PRODUCCIÓN","SUPERVISOR","LÍDER", "REPRESENTANTE TÉCNICO"].includes(rol)
       ? registros.filter((r) => {
           // ANALISTA DE PRODUCCIÓN, SUPERVISOR y LÍDER no ven registros Aprobados
           if (( esSupervisor || esAnalista) && r.estado?.toLowerCase().includes("aprob")) {
@@ -181,15 +183,29 @@ export default function PanelRol() {
     return true;
   });
 
-  const ordenarPorFecha = rol === "ANALISTA DE PRODUCCIÓN" || rol === "JEFE DE PRODUCCIÓN";
+  const ordenarPorFecha = rol === "ANALISTA DE PRODUCCIÓN" || rol === "JEFE DE PRODUCCIÓN" || rol === "REPRESENTANTE TÉCNICO";
 
   const registrosPorEstado = ordenarPorFecha
     ? [...registrosPorEstadoSinOrden].sort((a, b) => {
         const fechaA = a.fecha ? new Date(a.fecha) : new Date(0);
         const fechaB = b.fecha ? new Date(b.fecha) : new Date(0);
         return fechaA - fechaB;
-      })
-    : registrosPorEstadoSinOrden;
+      }).map(r => ({
+        ...r,
+        estadoLiberacion: r.autorizado_por_representante_tecnico == null
+          ? "Pendiente" 
+          : r.autorizacion_liberacion_lote === 1 
+            ? "Autorizado" 
+            : "No Autorizado"
+      }))
+    : registrosPorEstadoSinOrden.map(r => ({
+        ...r,
+        estadoLiberacion: r.autorizado_por_representante_tecnico == null
+          ? "Pendiente" 
+          : r.autorizacion_liberacion_lote === 1 
+            ? "Autorizado" 
+            : "No Autorizado"
+      }));
 
   const _counts = useMemo(() => {
     const acc = {
@@ -547,6 +563,7 @@ export default function PanelRol() {
                 {esAnalista && <th>Cantidad Planificada</th>}
                 {esAnalista && <th>Cantidad Elaborada</th>}
                 <th>Estado</th>
+                {(esRepresentanteTec || esJefe) && <th>Estado de Liberación <br /> (Representante Técnico)</th>}
                 <th>Acciones</th>
               </tr>
             </thead>
@@ -568,6 +585,28 @@ export default function PanelRol() {
                       {r.estado}
                     </span>
                   </td>
+                  {(esRepresentanteTec || esJefe) && (
+                    <td className="estado-tb">
+                      <span style={{
+                        padding: "6px 12px",
+                        borderRadius: "6px",
+                        fontWeight: "600",
+                        fontSize: "12px",
+                        backgroundColor: r.estadoLiberacion === "Autorizado" 
+                          ? "#d1fae5" 
+                          : r.estadoLiberacion === "No Autorizado"
+                            ? "#fee2e2"
+                            : "#fef3c7",
+                        color: r.estadoLiberacion === "Autorizado" 
+                          ? "#065f46"
+                          : r.estadoLiberacion === "No Autorizado"
+                            ? "#991b1b"
+                            : "#92400e"
+                      }}>
+                        {r.estadoLiberacion}
+                      </span>
+                    </td>
+                  )}
                   <td>
                     <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
                       {/* VER - Disponible para todos siempre */}

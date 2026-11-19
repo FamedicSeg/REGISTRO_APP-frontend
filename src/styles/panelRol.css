@@ -401,12 +401,12 @@ body {
 }
 
 .panel-data-table th {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #031e49 0%, #04204b 100%);
   color: white;
   font-size: 13px;
   font-weight: 600;
-  padding: 14px;
-  text-align: left;
+  padding: 8px;
+  text-align: center;
   border-bottom: 2px solid var(--border-color);
 }
 

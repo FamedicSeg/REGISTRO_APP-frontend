@@ -12,7 +12,7 @@ import PanelRol from "./pages/PanelRol";
 import AdminUsuarios from "./pages/AdminUsuarios";
 import CambiarPassword from "./pages/CambiarPassword";
 import Footer from "./components/Footer";
-import EstadisticaSemanal from "./pages/estadisticaSemanal"; // 🆕 AGREGAR ESTA LÍNEA
+import EstadisticaSemanal from "./pages/estadisticaSemanal"; 
 
 export default function App() {
   return (
@@ -40,9 +40,10 @@ export default function App() {
             <Route path="/supervisor" element={<PanelRol />} />
             <Route path="/analista_produccion" element={<PanelRol />} />
             <Route path="/jefe_produccion" element={<PanelRol />} />
+            <Route path="/representante_tecnico" element={<PanelRol />} />
             
             {/* ===== RUTA PARA ESTADÍSTICAS SEMANALES ===== */}
-            <Route path="/estadistica-semanal" element={<EstadisticaSemanal />} /> {/* 🆕 AGREGAR ESTA RUTA */}
+            <Route path="/estadistica-semanal" element={<EstadisticaSemanal />} /> 
           </Routes>
         </div>
         <Footer />

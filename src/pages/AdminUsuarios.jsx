@@ -31,7 +31,8 @@ export default function AdminUsuarios({ onClose, onUserCreated, onUserUpdated, o
     { value: 'LÍDER', label: 'LÍDER' },
     { value: 'SUPERVISOR', label: 'SUPERVISOR' },
     { value: 'ANALISTA DE PRODUCCIÓN', label: 'ANALISTA DE PRODUCCIÓN' },
-    { value: 'ADMINISTRADOR', label: 'ADMINISTRADOR'}
+    { value: 'ADMINISTRADOR', label: 'ADMINISTRADOR'},
+    { value: 'REPRESENTANTE TÉCNICO', label: 'REPRESENTANTE TÉCNICO' }
   ];
 
   useEffect(() => {

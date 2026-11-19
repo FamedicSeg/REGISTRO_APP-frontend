@@ -455,6 +455,9 @@ export default function AdminDetalleRegistro() {
   const [_actividadesSeleccionadas, setActividadesSeleccionadas] = useState({});
   
   const [modalRechazoOpen, setModalRechazoOpen] = useState(false);
+  const [autorizandoLiberacion, setAutorizandoLiberacion] = useState(false);
+  const [modalRechazoLiberacionOpen, setModalRechazoLiberacionOpen] = useState(false);
+  const [observacionRechazo, setObservacionRechazo] = useState("");
 
   const user = JSON.parse(localStorage.getItem("user")) || {};
   const rol = user?.rol || "";
@@ -577,12 +580,55 @@ export default function AdminDetalleRegistro() {
     return horasDecimal.toFixed(2);
   }, []);
 
+  const guardarAutorizacionLiberacion = useCallback(async (autorizar) => {
+    if (!user || !registro) return;
+    
+    try {
+      setAutorizandoLiberacion(true);
+
+      const response = await api.put(`/registros/${id}/autorizacion-liberacion-lote`, {
+        usuario: user.nombre,
+        rol: user.rol,
+        autorizacion: autorizar,
+        observacion: !autorizar ? observacionRechazo : null
+      });
+      
+      const fecha = new Date().toLocaleString('es-EC', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      });
+      
+      setRegistro({
+        ...registro,
+        autorizacion_liberacion_lote: autorizar ? 1 : 0,
+        autorizado_por_representante_tecnico: user.nombre,
+        fecha_autorizacion_representante_tecnico: fecha,
+        observacion_rechazo_rep_tecnico: !autorizar ? observacionRechazo : null
+      });
+      
+      alert(autorizar ? "Autorización guardada ✅" : "Rechazo guardado con observación ✅");
+      setModalRechazoLiberacionOpen(false);
+      setObservacionRechazo("");
+    } catch (error) {
+      console.error("Error guardando autorización:", error);
+      alert("Error guardando autorización: " + error.message);
+    } finally {
+      setAutorizandoLiberacion(false);
+    }
+  }, [user, registro, id, observacionRechazo]);
+
   const getPanelRoute = useCallback(() => {
     switch(rol) {
       case "SUPERVISOR": return "/supervisor";
       case "LÍDER": return "/lider";
       case "ANALISTA DE PRODUCCIÓN": return "/analista_produccion";
       case "JEFE DE PRODUCCIÓN": return "/jefe_produccion";
+      case "REPRESENTANTE TÉCNICO": return "/representante_tecnico";
       default: return "/panel-rol";
     }
   }, [rol]);
@@ -591,9 +637,11 @@ export default function AdminDetalleRegistro() {
   const puedeEliminar = useMemo(() => rol === "LÍDER" || rol === "JEFE DE PRODUCCIÓN", [rol]);
   const isSupervisor = rol === "SUPERVISOR";
   const isAnalista = rol === "ANALISTA DE PRODUCCIÓN";
+  const isRepresentanteTecnico = rol === "REPRESENTANTE TÉCNICO";
   const estadoPendienteAnalista = registro?.estado === "pendiente_ANALISTA_PRODUCCION";
   const estadoPendienteSupervisor = registro?.estado === "pendiente_SUPERVISOR";
   const estadoAprobado = registro?.estado?.includes("aprobado");
+  const puedeAutorizar = isRepresentanteTecnico && estadoAprobado;
 
   const formatearMayusculas = (texto) => {
     if (!texto) return texto;
@@ -2091,7 +2139,7 @@ export default function AdminDetalleRegistro() {
       <div style={{ marginTop: 30, display: "flex", gap: 12, flexWrap: "wrap", padding: 20, background: "#f9fafb", borderRadius: 12, border: "1px solid #e5e7eb" }}>
         {estadoAprobado ? (
           <>
-            <button className="btn" style={{ padding: "12px 24px", fontWeight: 600, fontSize: 15 }} onClick={() => navigate(getPanelRoute())}>Ver</button>
+            <button className="btn" style={{ padding: "10px 30px", height: "80px", fontWeight: 600, fontSize: 15}} onClick={() => navigate(getPanelRoute())}>Volver ↩</button>
             {/* Botón de PDF solo para JEFE DE PRODUCCIÓN cuando el estado es aprobado */}
             {rol === "JEFE DE PRODUCCIÓN" && (
               <button 
@@ -2110,6 +2158,212 @@ export default function AdminDetalleRegistro() {
                 📄 Descargar PDF
               </button>
             )}
+          
+          {/* AUTORIZACIÓN DE LIBERACIÓN DE LOTE - REPRESENTANTE TÉCNICO */}
+          {isRepresentanteTecnico && estadoAprobado && (
+            <div style = {{
+              border: "2px solid #3b82f6", 
+              padding: "16px", 
+              borderRadius: "8px", 
+              marginBottom: "15px",
+              backgroundColor: "#eff6ff"
+            }}>
+              <div style={{ fontWeight: 600, fontSize: "14px", color: "#1f2937", marginBottom: "12px" }}>
+                AUTORIZACIÓN DE LIBERACIÓN DE LOTE
+              </div>
+              
+              {registro?.autorizacion_liberacion_lote === 1 ? (
+                // Si está autorizado
+                <div style={{ marginBottom: "12px" }}>
+                  <div style={{ fontSize: "12px", color: "#059669", marginBottom: "8px", fontWeight: 600 }}>
+                    ✅ AUTORIZAR
+                  </div>
+                  <div style={{ fontSize: "12px", color: "#666" }}>
+                    Autorizado por: <strong>{registro.autorizado_por_representante_tecnico}</strong>
+                    <br />
+                    Fecha: <strong>{registro.fecha_autorizacion_representante_tecnico}</strong>
+                  </div>
+                </div>
+              ) : registro?.observacion_rechazo_rep_tecnico ? (
+                // Si está rechazado
+                <div style={{ marginBottom: "12px" }}>
+                  <div style={{ fontSize: "12px", color: "#dc2626", marginBottom: "8px", fontWeight: 600 }}>
+                    ❌ NO AUTORIZAR
+                  </div>
+                  <div style={{ 
+                    fontSize: "12px", 
+                    color: "#dc2626",
+                    padding: "8px",
+                    backgroundColor: "#fee2e2",
+                    borderRadius: "4px",
+                    borderLeft: "3px solid #dc2626"
+                  }}>
+                    <strong>Observación:</strong>
+                    <br />
+                    {registro.observacion_rechazo_rep_tecnico}
+                  </div>
+                </div>
+              ) : (
+                // Si está pendiente
+                <div style={{ fontSize: "12px", color: "#9ca3af", marginBottom: "12px" }}>
+                  Pendiente de autorización...
+                </div>
+              )}
+              
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                <button
+                  onClick={() => guardarAutorizacionLiberacion(true)}
+                  disabled={autorizandoLiberacion}
+                  style={{
+                    padding: "8px 16px",
+                    backgroundColor: "#10b981",
+                    color: "white",
+                    border: "none",
+                    borderRadius: "4px",
+                    cursor: autorizandoLiberacion ? "not-allowed" : "pointer",
+                    fontSize: "13px",
+                    fontWeight: 600,
+                    opacity: autorizandoLiberacion ? 0.6 : 1
+                  }}
+                >
+                  ✅ Autorizar
+                </button>
+                
+                <button
+                  onClick={() => setModalRechazoLiberacionOpen(true)}
+                  disabled={autorizandoLiberacion}
+                  style={{
+                    padding: "8px 16px",
+                    backgroundColor: "#ef4444",
+                    color: "white",
+                    border: "none",
+                    borderRadius: "4px",
+                    cursor: autorizandoLiberacion ? "not-allowed" : "pointer",
+                    fontSize: "13px",
+                    fontWeight: 600,
+                    opacity: autorizandoLiberacion ? 0.6 : 1
+                  }}
+                >
+                  ❌ No Autorizar
+                </button>
+              </div>
+            </div>
+
+          )}
+
+          {/* MODAL DE RECHAZO - INGRESO DE OBSERVACIÓN */}
+          {modalRechazoLiberacionOpen && (
+            <div style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              backgroundColor: "rgba(0, 0, 0, 0.5)",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              zIndex: 9999
+            }}>
+              <div style={{
+                backgroundColor: "white",
+                padding: "24px",
+                borderRadius: "8px",
+                boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
+                maxWidth: "500px",
+                width: "90%"
+              }}>
+                <h3 style={{ marginTop: 0, marginBottom: "16px", color: "#1f2937" }}>
+                  ⚠️ Motivo del Rechazo
+                </h3>
+                
+                <textarea
+                  value={observacionRechazo}
+                  onChange={(e) => setObservacionRechazo(e.target.value)}
+                  placeholder="Ingrese la observación (solo visible para JEFE DE PRODUCCIÓN)..."
+                  style={{
+                    width: "100%",
+                    padding: "12px",
+                    border: "1px solid #d1d5db",
+                    borderRadius: "4px",
+                    fontSize: "13px",
+                    fontFamily: "inherit",
+                    minHeight: "100px",
+                    boxSizing: "border-box",
+                    marginBottom: "16px",
+                    resize: "vertical"
+                  }}
+                />
+                
+                <div style={{ display: "flex", gap: "8px", justifyContent: "flex-end" }}>
+                  <button
+                    onClick={() => {
+                      setModalRechazoLiberacionOpen(false);
+                      setObservacionRechazo("");
+                    }}
+                    disabled={autorizandoLiberacion}
+                    style={{
+                      padding: "8px 16px",
+                      backgroundColor: "#9ca3af",
+                      color: "white",
+                      border: "none",
+                      borderRadius: "4px",
+                      cursor: "pointer",
+                      fontSize: "13px",
+                      fontWeight: 600
+                    }}
+                  >
+                    Cancelar
+                  </button>
+                  
+                  <button
+                    onClick={() => guardarAutorizacionLiberacion(false)}
+                    disabled={autorizandoLiberacion || !observacionRechazo.trim()}
+                    style={{
+                      padding: "8px 16px",
+                      backgroundColor: "#ef4444",
+                      color: "white",
+                      border: "none",
+                      borderRadius: "4px",
+                      cursor: (autorizandoLiberacion || !observacionRechazo.trim()) ? "not-allowed" : "pointer",
+                      fontSize: "13px",
+                      fontWeight: 600,
+                      opacity: (autorizandoLiberacion || !observacionRechazo.trim()) ? 0.6 : 1
+                    }}
+                  >
+                    {autorizandoLiberacion ? "⏳ Guardando..." : "Guardar Rechazo"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* MOSTRAR OBSERVACIÓN DE RECHAZO AL JEFE DE PRODUCCIÓN */}
+          {rol === "JEFE DE PRODUCCIÓN" && registro?.observacion_rechazo_rep_tecnico && (
+            <div style={{ 
+              border: "2px solid #dc2626", 
+              padding: "16px", 
+              borderRadius: "8px", 
+              marginBottom: "15px",
+              backgroundColor: "#fef2f2"
+            }}>
+              <div style={{ fontSize: "13px", color: "#1f2937", marginBottom: "12px", fontWeight: 600 }}>
+                ⚠️ OBSERVACIÓN DEL REPRESENTANTE TÉCNICO (RECHAZO)
+              </div>
+              <div style={{ 
+                fontSize: "12px", 
+                color: "#dc2626",
+                padding: "12px",
+                backgroundColor: "#fee2e2",
+                borderRadius: "4px",
+                borderLeft: "3px solid #dc2626",
+                lineHeight: "1.5"
+              }}>
+                {registro.observacion_rechazo_rep_tecnico}
+              </div>
+            </div>
+          )}
+
           </>
         ) : (
           <>
