@@ -332,7 +332,7 @@ export default function PanelRol() {
         </div>
         
         {/* 🆕 BOTÓN PARA ESTADÍSTICAS SEMANALES - Solo JEFE DE PRODUCCIÓN */}
-        {(rol === "JEFE DE PRODUCCIÓN" || esLider) && (
+        {(rol === "JEFE DE PRODUCCIÓN") && (
           <button
             onClick={() => nav("/estadistica-semanal")}
             style={{
