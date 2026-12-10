@@ -1838,6 +1838,14 @@ const decimalParaHorasMinutos = (decimal) => {
   return `${horas}:${minutos.toString().padStart(2, '0')}`;
 };
 
+// Solo para mostrar: convierte el decimal guardado (ej. "5.50") a HH:MM (ej. "05:30")
+const formatearHoraPlanificada = (valor) => {
+  const decimal = parseFloat(valor);
+  if (isNaN(decimal) || decimal <= 0) return '00:00';
+  const [horas, minutos] = decimalParaHorasMinutos(decimal).split(':');
+  return `${horas.padStart(2, '0')}:${minutos}`;
+};
+
   return (
     <div id="formulario" className="registro-container">
       {msg && (
@@ -2127,7 +2135,7 @@ const decimalParaHorasMinutos = (decimal) => {
               </div>
               <div className="form-group">
                 <label htmlFor="hora_planificada">TIEMPO: </label>
-                <input htmlFor="number" id="hora_planificada" name="hora_planificada" value={form.hora_planificada} onChange={onChange} className="input-disabled" style={{ fontSize: "12px" }} placeholder="Se calculará automaticamente" readOnly />
+                <input htmlFor="number" id="hora_planificada" name="hora_planificada" value={formatearHoraPlanificada(form.hora_planificada)} onChange={onChange} className="input-disabled" style={{ fontSize: "12px" }} placeholder="Se calculará automaticamente" readOnly />
               </div>
               <div className="form-group">
                 <label htmlFor="cantidad_planificada">CANTIDAD PLANIFICADA:</label>
