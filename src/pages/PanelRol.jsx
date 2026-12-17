@@ -142,7 +142,7 @@ export default function PanelRol() {
     ["ADMINISTRADOR","JEFE DE PRODUCCIÓN","ANALISTA DE PRODUCCIÓN","SUPERVISOR","LÍDER", "REPRESENTANTE TÉCNICO"].includes(rol)
       ? registros.filter((r) => {
           // ANALISTA DE PRODUCCIÓN, SUPERVISOR y LÍDER no ven registros Aprobados
-          if (( esSupervisor || esAnalista) && r.estado?.toLowerCase().includes("aprob")) {
+          if (( esSupervisor) && r.estado?.toLowerCase().includes("aprob")) {
             return false;
           }
 
