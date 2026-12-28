@@ -2930,31 +2930,32 @@ const formatearHoraPlanificada = (valor) => {
                     <option value="SELLADORA DE PEDESTAL">SELLADORA DE PEDESTAL</option>
                     <option value="SELLADORA DE BANDA">SELLADORA DE BANDA</option>
                     <option value="SELLADORAS">SELLADORAS</option>
-                    <option value="M. SELLADORA NEUMÁTICA">M. SELLADORA NEUMÁTICA</option>
+                    <option value="MÁQUINA SELLADORA NEUMÁTICA">M. SELLADORA NEUMÁTICA</option>
                     <option value="MÁQUINA DE BOLSOS O FUNDA">MÁQUINA DE BOLSOS O FUNDA</option>
                     <option value="MÁQUINA ENROLLADORA DE GASAS">MÁQUINA ENROLLADORA DE GASAS</option>
                     <option value="VIDEO JET">VIDEO JET</option>
                     <option value="GORROS TIPO ARCODEÓN">GORROS TIPO ARCODEÓN</option>
                     <option value="ESTAMPADO">ESTAMPADO</option>
-                    <option value="M. CINTAS">M. CINTAS</option>
-                    <option value="M. TROQUELADORA DE FUNDA">M. TROQUELADORA DE FUNDA</option>
+                    <option value="MÁQUINA CINTAS">M. CINTAS</option>
+                    <option value="MÁQUINA TROQUELADORA DE FUNDA">M. TROQUELADORA DE FUNDA</option>
                     <option value="LAVADORAS">LAVADORAS</option>
                     <option value="SECADORAS">SECADORAS</option>
                     <option value="BALANZA">BALANZA</option>
-                    <option value="M. HOTMETL">M. HOTMETL</option>
-                    <option value="M. AUTOMÁTICAS">M. AUTOMÁTICAS</option>
+                    <option value="MÁQUINA HOTMETL">M. HOTMETL</option>
+                    <option value="MÁQUINA AUTOMÁTICAS">M. AUTOMÁTICAS</option>
                     <option value="INJETH">INJETH</option>
                     <option value="DE PEDESTAL">DE PEDESTAL</option>
-                    <option value="M. CNC">M. CNC</option>
-                    <option value="M. RIBETEADORA">M. RIBETEADORA</option>
-                    <option value="M. BROCHADORA">M. BROCHADORA</option>
-                    <option value="M. NEUMÁTICA DE VÁLVULAS">M. NEUMÁTICA DE VÁLVULAS</option>
-                    <option value="M. PUÑOS">M. PUÑOS</option>
-                    <option value="M. TALADRO">M. TALADRO</option>
-                    <option value="M. VERTICALES MANUALES">M. VERTICALES MANUALES</option>
-                    <option value="M. QUIRÚRGICA DE TIRAS">M. QUIRÚRGICA DE TIRAS</option>
-                    <option value="M. ENROLLADORA DE WATTA">M. ENROLLADORA DE WATTA</option>
-                    <option value="M. DE CORTE 2">M. DE CORTE 2</option>
+                    <option value="MÁQUINA CNC">M. CNC</option>
+                    <option value="MÁQUINA RIBETEADORA">M. RIBETEADORA</option>
+                    <option value="MÁQUINA BROCHADORA">M. BROCHADORA</option>
+                    <option value="MÁQUINA NEUMÁTICA DE VÁLVULAS">M. NEUMÁTICA DE VÁLVULAS</option>
+                    <option value="MÁQUINA PUÑOS">M. PUÑOS</option>
+                    <option value="MÁQUINA TALADRO">M. TALADRO</option>
+                    <option value="MÁQUINA VERTICALES MANUALES">M. VERTICALES MANUALES</option>
+                    <option value="MÁQUINA QUIRÚRGICA DE TIRAS">M. QUIRÚRGICA DE TIRAS</option>
+                    <option value="MÁQUINA ENROLLADORA DE WATTA">M. ENROLLADORA DE WATTA</option>
+                    <option value="MÁQUINA DE CORTE 2">M. DE CORTE 2</option>
+                    <option value="HORNO DE ESTAMPADO">HORNO DE ESTAMPADO</option>
                   </select>
                 </div>
                 <div className="maquinaria-field" style={{ maxWidth: "100%" }}>
