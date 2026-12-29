@@ -2141,7 +2141,7 @@ export default function AdminDetalleRegistro() {
           <>
             <button className="btn" style={{ padding: "10px 30px", height: "80px", fontWeight: 600, fontSize: 15}} onClick={() => navigate(getPanelRoute())}>Volver ↩</button>
             {/* Botón de PDF solo para JEFE DE PRODUCCIÓN cuando el estado es aprobado */}
-            {rol === "JEFE DE PRODUCCIÓN" && (
+            {(rol === "JEFE DE PRODUCCIÓN" || rol === "ANALISTA DE PRODUCCIÓN") && (
               <button 
                 className="btn" 
                 style={{ 
